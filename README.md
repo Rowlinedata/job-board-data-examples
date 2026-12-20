@@ -20,6 +20,8 @@ python examples/ashby_salary_benchmark.py
 | [`new_jobs_monitor.py`](examples/new_jobs_monitor.py) | Only the jobs that appeared since the last run, across companies on any of 11 platforms | [Company Jobs Scraper](https://apify.com/recognizable_sieve/ats-jobs-by-company) |
 | [`clean_email_list.py`](examples/clean_email_list.py) | Reads a text file of emails, writes the ones worth sending to and the suggested typo fixes | [Bulk Email Checker](https://apify.com/recognizable_sieve/bulk-email-checker) |
 
+No code: [`examples/n8n/`](examples/n8n/) has an n8n workflow that posts new jobs from the companies you list to a Slack channel every morning.
+
 ## Sample data
 
 [`data/ashby_startup_salaries_2026-12.csv`](data/ashby_startup_salaries_2026-12.csv): 2,406 open jobs with a published salary range from 23 companies (OpenAI, Ramp, Perplexity, Harvey and others), collected on 16 December 2026. Posted ranges, not actual pay; see the notes in [`data/README.md`](data/README.md).
