@@ -1,0 +1,152 @@
+{
+  "name": "New jobs from company career pages to Slack (Apify)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1f0c7d2-0001-4a6e-9a51-000000000001",
+      "name": "Every morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/recognizable_sieve~ats-jobs-by-company/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"companies\": [\n    \"stripe\",\n    \"anthropic\",\n    \"ramp\",\n    \"notion\",\n    \"linear\"\n  ],\n  \"titleKeywords\": [\n    \"engineer\"\n  ],\n  \"onlyNewSinceLastRun\": true,\n  \"monitorName\": \"n8n-daily\",\n  \"includeDescription\": false,\n  \"maxJobs\": 200\n}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a1f0c7d2-0002-4a6e-9a51-000000000002",
+      "name": "Run Company Jobs Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1f0c7d2-0003-4a6e-9a51-000000000003",
+      "name": "Only real jobs",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#new-jobs",
+          "mode": "name"
+        },
+        "text": "={{ $json.company }}: {{ $json.title }} ({{ $json.location || 'location not listed' }})\n{{ $json.url }}",
+        "otherOptions": {}
+      },
+      "id": "a1f0c7d2-0004-4a6e-9a51-000000000004",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## New jobs to Slack\n\nEvery morning this runs the **Company Jobs Scraper** Actor on Apify for the companies you list and posts each job that is new since the last run.\n\n**Setup**\n1. In *Run Company Jobs Scraper*, create a **Header Auth** credential: name `Authorization`, value `Bearer <your Apify API token>`.\n2. Edit the JSON body: `companies` takes careers-page URLs or names; `titleKeywords` filters titles.\n3. Connect Slack and pick a channel in *Post to Slack*.\n\n`onlyNewSinceLastRun` keeps a memory per `monitorName`, so the first run returns all matching jobs and later runs only new ones.\n\nSwap the Slack node for Google Sheets, email or anything else.",
+        "height": 420,
+        "width": 460
+      },
+      "id": "a1f0c7d2-0005-4a6e-9a51-000000000005",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -460
+      ]
+    }
+  ],
+  "connections": {
+    "Every morning": {
+      "main": [
+        [
+          {
+            "node": "Run Company Jobs Scraper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Company Jobs Scraper": {
+      "main": [
+        [
+          {
+            "node": "Only real jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only real jobs": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
