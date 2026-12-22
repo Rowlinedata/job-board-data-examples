@@ -28,7 +28,7 @@ No code: [`examples/n8n/`](examples/n8n/) has an n8n workflow that posts new job
 
 ## Cost
 
-The job Actors charge $2 per 1,000 jobs returned, the email checker $0.50 per 1,000 emails. Filters run before charging, and Apify's free plan includes monthly credit, so every example here runs for a few cents or less.
+The job Actors charge $1.50 per 1,000 jobs returned, the email checker $0.50 per 1,000 emails. Filters run before charging, and Apify's free plan includes monthly credit, so every example here runs for a few cents or less.
 
 ## Notes
 
